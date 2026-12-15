@@ -1,86 +1,62 @@
-![Kirby Skeleton Plugin](/.github/banner.png)
+![Kirby Skeleton Plugin](.github/banner.png)
 
 # Kirby Skeleton Plugin
 
-This repository is our **opinionated** starting point for Kirby 5 plugins to save us the time and effort of setting up a new plugin. [Use it to create your own plugin](https://github.com/presprog/kirby-skeleton-plugin/generate) or as inspiration for your own boilerplate.
+A minimal starting point for plugins that support Kirby 5 and 6. The starter registers an empty plugin with Kirby and autoloads PHP classes via Composer.
 
-> Requires Kirby 5 and PHP 8.4 or later.
+## Prerequisites
 
-## What it provides
+The runtime minimums are Kirby 5 and PHP 8.4. For local development with Kirby 5, use PHP 8.4.1 or newer on the 8.4 or 8.5 series, Composer 2 and CPX 2.1.0. PHPUnit 13.5.2 requires at least PHP 8.4.1.
 
-- Kirby plugin registration with starter extensions for config options and translations
-- Composer setup with isolated quality tools via `bamarni/composer-bin-plugin`
-- PHPUnit, Psalm, PHP CS Fixer and Composer validation scripts
-- Panel asset tooling with Yarn, Kirbyup and Vitest
-- Committed generated assets so Composer installations are ready to run
-- `README.dist.md` as the derived-plugin README template
+Install CPX once and add the directory from `composer global config bin-dir --absolute` to your `PATH`.
 
-## Initialize a plugin
-
-Create a project from this repository and initialize it with its Composer package name:
-
-```bash
-composer create-project presprog/kirby-skeleton-plugin my-new-kirby-plugin
-cd my-new-kirby-plugin
-composer plugin:init your-vendor/kirby-do-something-plugin
+```sh
+composer global require cpx/cpx:2.1.0
 ```
 
-The initializer interactively asks for each identity property, using the auto-generated values as defaults. It removes the conventional `kirby-` package prefix and `-plugin` suffix from the Kirby plugin ID and derives the remaining values. For example, `your-vendor/kirby-do-something-plugin` defaults to plugin ID `your-vendor/do-something` and namespace `YourVendor\DoSomething`.
+## Create a plugin
 
-Use `-n` or `--no-interaction` to run without interactive prompts, `--namespace=YourVendor\\DoSomething` to override the inferred namespace, or `--dry-run` to preview the derived values without changing files.
+Use [this GitHub template](https://github.com/presprog/kirby-skeleton-plugin/generate) and clone your new repository. For example, `presprog/kirby-reading-time-plugin` would use `presprog/reading-time` as its Kirby ID, `reading-time` as its installer directory and `PresProg\ReadingTime\ReadingTime` as its starter class.
 
-> **To initialize the plugin manually instead:**
->
-> 1. Update `composer.json`:
->    - Set the package name and description.
->    - Replace the PSR-4 namespace.
->    - Set the `installer-name`.
->    - Remove the `plugin:init` script.
-> 2. Rename `classes/MyPlugin.php` and the `MyPlugin` class.
-> 3. Replace the plugin ID in `index.php` and `panel/index.js`.
-> 4. Replace derived names such as `my-plugin-example` and `presprog.my-kirby-plugin.*`.
-> 5. Use `README.dist.md` as the basis for the plugin README and then delete `README.dist.md`.
-> 6. Install the dependencies with `yarn install --immutable`, run `yarn build` and commit the generated assets.
-> 7. Update the namespace and plugin ID assertions in `tests/PluginTest.php`.
-> 8. Delete `classes/InitCommand.php`, `tests/PluginInitializerTest.php` and this initialization-specific documentation.
+1. In `composer.json`, change the package name, description, `extra.installer-name` and both PSR-4 namespaces.
+2. Rename `classes/Skeleton.php`, its class and its namespace. Keep the filename and class name identical.
+3. Set the Kirby plugin ID in `index.php` and update the test namespaces, class import and plugin ID assertions in `tests/`.
+4. Replace this README with the new plugin's requirements, usage and installation instructions. Update the author, license and private reporting details for your project as needed.
+5. Run `composer install` and `composer check` from the plugin root.
 
-## Development
+If you have the optional `kirby-plugin-init` skill, it can perform the same renaming steps. The skill is planned for the companion `presprog/kirby-plugin-skills` repository.
 
-Run PHP checks:
+## Local development
 
-```bash
-composer analyze
+| Command | What it runs |
+| --- | --- |
+| `composer check` | Strict Composer validation, Mago format check and lint, PHPStan level 8, and PHPUnit |
+| `composer fix` | Safe Mago lint fixes followed by formatting |
+| `composer test` | PHPUnit with randomized test order |
+| `composer test -- --filter testRegistersThePlugin` | A single test selected by name |
+
+CPX runs exact tool versions. The PHPStan launcher loads the pinned PHPUnit and PHPStan packages into the same CPX sandbox so PHPStan can analyze the test classes. When updating PHPUnit, update both its version in `composer.json` and its version in `tests/phpstan.php`.
+
+Ordinary unit tests can extend PHPUnit's `TestCase`. For tests that need Kirby, extend `KirbyTestCase` to get an isolated app and plugin registration for each test.
+
+## CI and releases
+
+Every plugin created from this template gets its own GitHub Actions workflows and release scripts. The test workflow runs `composer check` on pull requests and pushes to `main`. It covers Kirby 5 on PHP 8.4 and 8.5, plus Kirby 6 on PHP 8.4, 8.5, and 8.6. Each pair runs with both lowest stable and latest compatible dependencies. Kirby 6 jobs select that major in their CI checkout. When a plugin changes its supported PHP versions, update its `composer.json`, the matrix in `.github/workflows/tests.yml`, and the build version in `.github/workflows/release.yml`. Build the ZIP on the lowest supported PHP version so its bundled dependencies work there.
+
+A pushed version tag such as `v1.2.0` tests the tagged commit, builds its ZIP, and publishes a GitHub release with generated release notes. The packaging script exports committed files, honors `.gitattributes` export exclusions, and installs the runtime dependencies in the export. Keep compiled Panel assets committed and included in that export.
+
+Preview the release ZIP locally from the plugin root with the lowest supported PHP version, Composer, Bash, `jq`, `zip`, and `unzip` available.
+
+```sh
+bash .github/scripts/package-kirby-plugin.sh . HEAD v1.2.0 /tmp/kirby-release
 ```
 
-Run JavaScript tests:
-
-```bash
-yarn test:unit
-```
-
-Run the asset reproducibility check before committing Panel asset changes:
-
-```bash
-yarn asset:check
-```
-
-Use `yarn dev` while developing the Panel interface. The generated root-level `index.js` and, when styles are present, `index.css` must be committed for Kirby's Panel autoloading so Composer installations are ready to run without Node.js or Yarn. CI verifies that these files match the sources in `panel/`.
-
-### Test Pipeline & CI
-
-The automated GitHub Actions workflow (`.github/workflows/tests.yml`) validates pull requests and pushes against `main`:
-
-- **Panel Assets**: Tests JavaScript components with Vitest (`yarn test:unit`) and verifies that committed compiled assets match their source files (`yarn asset:check`).
-- **PHP Matrix**: Tests PHPUnit test suites and static analysis (`composer analyze`) across PHP 8.4 and 8.5 against both `lowest` and `latest` stable dependencies, plus experimental builds against Kirby pre-releases (Kirby 6 Alpha).
+For a manual installation, use the ZIP attached to the GitHub release. Extract its top-level plugin directory into your site's `site/plugins/`. The release asset includes the Composer autoloader and runtime dependencies. GitHub's automatic source archives omit them.
 
 ## License
 
 MIT License Copyright © 2026 Present Progressive
 
-----
+<img src=".github/logo.svg?raw=true" width="200" height="43" alt="Present Progressive">
 
-<img src=".github/logo.svg?raw=true" width="200" height="43">
-
-Made by [Present Progressive](https://www.presentprogressive.de?utm_source=github&utm_medium=referral&utm_campaign=backlink&utm_content=kirby-skeleton-plugin) for the Kirby community.
-
-*This skeleton was created with AI assistance.*
+Made by [Present Progressive](https://presentprogressive.de) for the Kirby community.

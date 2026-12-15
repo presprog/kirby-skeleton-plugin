@@ -4,20 +4,9 @@
 # OS files
 .DS_Store
 
-# Node modules
-/node_modules
-/.yarn
-/package-lock.json
-
 # Composer
 /composer.lock
 /vendor
 
-# Tests
-/tests/coverage
+# PHPUnit
 /.phpunit.cache
-/.psalm.cache
-
-# Tools
-/tools/**/vendor
-/.php-cs-fixer.cache

@@ -1,27 +1,8 @@
-# Git
-.gitattributes export-ignore
-.gitignore export-ignore
-
-# Tools
-.editorconfig export-ignore
-.php-cs-fixer.php export-ignore
-phpunit.xml export-ignore
-psalm.xml export-ignore
-tools/** export-ignore
-
-# JS test config
-vitest.config.mjs export-ignore
-vitest.setup.js export-ignore
-
-# Scripts
-scripts/** export-ignore
-
-# Panel build sources
-.yarnrc.yml export-ignore
-package.json export-ignore
-panel/ export-ignore
-yarn.lock export-ignore
-
-# Plugin
-.github export-ignore
-tests export-ignore
+/.editorconfig export-ignore
+/.gitattributes export-ignore
+/.github export-ignore
+/.gitignore export-ignore
+/mago.toml export-ignore
+/phpstan.neon export-ignore
+/phpunit.xml export-ignore
+/tests export-ignore

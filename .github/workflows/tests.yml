@@ -14,7 +14,7 @@ on:
 
 jobs:
   check:
-    name: PHP ${{ matrix.php }} / ${{ matrix.dependencies }}
+    name: PHP ${{ matrix.php }} / Kirby ${{ matrix.kirby }} / ${{ matrix.dependencies }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -22,7 +22,11 @@ jobs:
       fail-fast: false
       matrix:
         php: ['8.4', '8.5', '8.6']
+        kirby: ['5', '6']
         dependencies: [lowest, latest]
+        exclude:
+          - php: '8.6'
+            kirby: '5'
     steps:
       - name: Check out the plugin
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -43,8 +47,8 @@ jobs:
           composer global require cpx/cpx:2.1.0 --no-interaction --no-progress
           composer global config bin-dir --absolute >> "$GITHUB_PATH"
 
-      - name: Select Kirby 6 for PHP 8.6
-        if: matrix.php == '8.6'
+      - name: Select Kirby 6
+        if: matrix.kirby == '6'
         run: composer require --dev --no-update --no-interaction 'getkirby/cms:^6.0'
 
       - name: Resolve the lowest stable dependencies

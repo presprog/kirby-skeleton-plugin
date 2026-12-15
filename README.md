@@ -24,7 +24,7 @@ Use [this GitHub template](https://github.com/presprog/kirby-skeleton-plugin/gen
 4. Replace this README with the new plugin's requirements, usage and installation instructions. Update the author, license and private reporting details for your project as needed.
 5. Run `composer install` and `composer check` from the plugin root.
 
-If you have the optional `kirby-plugin-init` skill, it can perform the same renaming steps. The skill is planned for the companion `presprog/kirby-plugin-skills` repository.
+In a Codex session opened in the plugin checkout, use the bundled [`kirby-plugin-init`](.agents/skills/kirby-plugin-init/SKILL.md) skill to apply your plugin identity and generate a README.
 
 ## Local development
 

@@ -1,24 +1,26 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# -ne 4 ]]; then
-  printf 'Usage: %s <owner/repository> <tag> <commit> <zip-path>\n' "$0" >&2
+if [[ $# -ne 5 ]]; then
+  printf 'Usage: %s <owner/repository> <tag> <commit> <tag-object> <zip-path>\n' "$0" >&2
   exit 1
 fi
 
 repository=$1
 tag=$2
 commit=$3
-zip_path=$4
+tag_object=$4
+zip_path=$5
 asset=$(basename "$zip_path")
 marker="<!-- presprog-kirby-release:$commit -->"
 test -f "$zip_path"
 
 verify_tag() {
-  local current_commit
-  current_commit=$(gh api "repos/$repository/commits/tags/$tag" --jq .sha)
-  if [[ "$current_commit" != "$commit" ]]; then
-    printf 'Tag %s no longer points to the tested commit %s.\n' "$tag" "$commit" >&2
+  local current_tag_object
+  # Validation already resolved this immutable Git object to the tested commit.
+  current_tag_object=$(gh api "repos/$repository/git/ref/tags/$tag" --jq .object.sha)
+  if [[ "$current_tag_object" != "$tag_object" ]]; then
+    printf 'Tag %s changed after it was validated for commit %s.\n' "$tag" "$commit" >&2
     exit 1
   fi
 }

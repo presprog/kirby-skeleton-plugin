@@ -1,6 +1,6 @@
 {
-  "name": "presprog/my-kirby-plugin",
-  "description": "Describe your plugin here",
+  "name": "presprog/kirby-skeleton-plugin",
+  "description": "A minimal starting point for Kirby 5 plugins",
   "license": "MIT",
   "type": "kirby-plugin",
   "authors": [
@@ -15,53 +15,44 @@
     "php": "^8.4"
   },
   "require-dev": {
-    "bamarni/composer-bin-plugin": "^1.9",
-    "getkirby/cms": "^5.0",
-    "phpunit/phpunit": "^12.5",
-    "symfony/console": "^7.0"
+    "getkirby/cms": "^5.0"
   },
   "conflict": {
     "getkirby/cms": "<5.0"
   },
   "autoload": {
     "psr-4": {
-      "PresProg\\MyPlugin\\": "classes/"
+      "PresProg\\Skeleton\\": "classes/"
     }
   },
   "autoload-dev": {
     "psr-4": {
-      "PresProg\\MyPlugin\\Tests\\": "tests/"
+      "PresProg\\Skeleton\\Tests\\": "tests/"
     }
   },
   "config": {
     "allow-plugins": {
-      "bamarni/composer-bin-plugin": true,
       "getkirby/composer-installer": true
     },
     "optimize-autoloader": true
   },
   "extra": {
-    "bamarni-bin": {
-      "bin-links": false,
-      "forward-command": true,
-      "target-directory": "tools"
-    },
-    "installer-name": "my-plugin",
+    "installer-name": "skeleton",
     "kirby-cms-path": false
   },
   "scripts": {
-    "plugin:init": "PresProg\\MyPlugin\\InitCommand",
-    "analyze": [
-      "@composer-validate",
-      "@cscheck",
-      "@psalm",
-      "@tests"
+    "check": [
+      "@composer validate --strict",
+      "cpx carthage-software/mago:1.66.3 fmt --check",
+      "cpx carthage-software/mago:1.66.3 lint",
+      "@analyze",
+      "@test"
     ],
-    "composer-validate": "composer validate --strict --no-check-version --no-check-all",
-    "cscheck": "@php tools/phpcs/vendor/bin/php-cs-fixer check --diff",
-    "csfix": "@php tools/phpcs/vendor/bin/php-cs-fixer fix",
-    "psalm": "@php tools/psalm/vendor/bin/psalm",
-    "tests": "phpunit",
-    "tests:coverage": "XDEBUG_MODE=coverage phpunit --coverage-html=tests/coverage"
+    "fix": [
+      "cpx carthage-software/mago:1.66.3 lint --fix",
+      "cpx carthage-software/mago:1.66.3 fmt"
+    ],
+    "test": "cpx phpunit/phpunit:13.5.2",
+    "analyze": "cpx exec --no-find-autoloader tests/phpstan.php"
   }
 }

@@ -39,9 +39,17 @@ CPX runs exact tool versions. The PHPStan launcher loads the pinned PHPUnit and 
 
 Ordinary unit tests can extend PHPUnit's `TestCase`. For tests that need Kirby, extend `KirbyTestCase` to get an isolated app and plugin registration for each test.
 
-## Releases
+## CI and releases
 
-The GitHub Actions callers depend on `tests.yml` and `release.yml` from `presprog/actions@v1`. The shared workflows must be available to your repository before GitHub can run the callers. Once they are available, a pushed version tag such as `v1.2.0` triggers checks for the tagged commit before publication.
+Every plugin created from this template gets its own GitHub Actions workflows and release scripts. The test workflow runs `composer check` on pull requests and pushes to `main`, using PHP 8.4 and 8.5 with both lowest stable and latest compatible dependencies. When a plugin changes its supported PHP versions, update its `composer.json`, the matrix in `.github/workflows/tests.yml`, and the build version in `.github/workflows/release.yml`. Build the ZIP on the lowest supported PHP version so its bundled dependencies work there.
+
+A pushed version tag such as `v1.2.0` tests the tagged commit, builds its ZIP, and publishes a GitHub release with generated release notes. The packaging script exports committed files, honors `.gitattributes` export exclusions, and installs the runtime dependencies in the export. Keep compiled Panel assets committed and included in that export.
+
+Preview the release ZIP locally from the plugin root with the lowest supported PHP version, Composer, Bash, `jq`, `zip`, and `unzip` available.
+
+```sh
+bash .github/scripts/package-kirby-plugin.sh . HEAD v1.2.0 /tmp/kirby-release
+```
 
 For a manual installation, use the ZIP attached to the GitHub release. Extract its top-level plugin directory into your site's `site/plugins/`. The release asset includes the Composer autoloader and runtime dependencies. GitHub's automatic source archives omit them.
 
